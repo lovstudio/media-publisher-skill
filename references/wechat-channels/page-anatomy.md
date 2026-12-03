@@ -20,6 +20,9 @@ document.querySelectorAll('input[type=file]').length           // 0，不是上�
 const sr = document.querySelector('wujie-app').shadowRoot
 ```
 
+`ShadowRoot` 没有 `innerText`（`sr.innerText` 是 `undefined`，不报错），整页文本要读 `sr.textContent`；
+`innerText` 只在 shadow root 里的元素上可用（例如 `.input-editor`）。来源：2026-11-27《最后一张无聊的幻灯片》发布实测。
+
 文件输入连 shadow root 都查不到（它在更深的嵌套里），只有穿透遍历能看见：
 
 ```js
@@ -354,6 +357,7 @@ const im = /* 浮层内的 img */; ({ nw: im.naturalWidth, nh: im.naturalHeight 
 - 描述（`.input-editor[contenteditable]`）设置换行**必须用 `<br>`，不能用 `<div>`**：`<div>` 会被编辑器剥离成纯文本 `\n`，空行（`\n\n`）折叠成单个换行，段落挤在一起。设法 `desc.split('\n').map(l => l + '<br>').join('')`，空行由连续 `<br>` 表示。
 - 话题标签前要留一个空行：正文设置完后，在第一个 `span.topic` 前 `insertBefore(document.createElement('br'), firstTopic)`，否则话题和上一行黏在一起（读 `innerText` 末尾几行确认有空行）。
 - 正文里的 `#` 会被平台识别成话题标签：模板里「#公众号：手工川、官网：https://…」整串会被当成一个 topic。模板的「#公众号」要写成纯文本「公众号」，真话题只用 `#话题` 按钮生成。
+- 正文里的半角 `@xxx`（例如原作者署名「@某账号」）会被自动转成 `span.hl.at` @提及节点（`data-type="at"`），发出去变成指向视频号账号的提及。写入前把半角 `@` 换成全角「＠」，写入后回读 `sr.querySelectorAll('.input-editor span[data-type=at]').length` 必须为 0，不为 0 就清空重建。来源：2026-11-27《最后一张无聊的幻灯片》发布实测。
 - 加话题的 caret 收尾（`range.selectNodeContents(ed); collapse(false)` 后点 `#话题` 再 `typeText`）会把正文末尾的空行吞掉，所以「话题前空行」靠事后 insertBefore 补，别指望加话题流程自己留空行。（这是 2026-08 的旧顺序；2026-10-02 起点按钮后不再收 caret，见上文「描述与话题的写入顺序」。新顺序下末尾空行还会不会被吞 **未单独核对**，仍按事后 insertBefore 补并读 `innerText` 确认。）
 - 话题前插进去的两个 `<br>` 不会留成元素，编辑器把它们并进第一个文本节点，变成首行末尾的 `\n\n`（2026-10-30 读到子节点：
   `"问句\n\n"`、`span.topic`、`" "`、`span.topic`……）。之后只改首行时，按「首个文本节点全等于旧问句」去找会落空（这次第一版脚本就这样报错停下）；

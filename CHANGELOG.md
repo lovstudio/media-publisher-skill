@@ -3,6 +3,15 @@
 All notable changes to this skill are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: [SemVer](https://semver.org/)
 
+## [0.22.0] - 2026-11-27
+
+视频号描述的 @ 提及门禁。来源是 2026-11-27《最后一张无聊的幻灯片》发布实测：描述里原作者署名「@某账号」被转成了提及节点。
+
+### Added
+
+- `references/wechat-channels/page-anatomy.md`：描述里的半角 `@xxx` 会被自动转成 `span.hl.at` 提及节点；写入前改用全角「＠」，写入后回读 `span[data-type=at]` 个数必须为 0。
+- 同文件：`ShadowRoot` 没有 `innerText`（返回 `undefined`、不报错），整页文本改读 `textContent`。
+
 ## [0.21.0] - 2026-11-27
 
 视频号改发整篇。来源是作者 2026-11-27 原话「我的视频号也是不做切片的，请换成整片」。

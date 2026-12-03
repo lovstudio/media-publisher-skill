@@ -13,7 +13,7 @@ depends_on:
   - lov-branding-consistency
 metadata:
   author: lovstudio
-  version: "0.21.0"
+  version: "0.22.0"
   tags:
     - wechat-channels
     - bilibili
